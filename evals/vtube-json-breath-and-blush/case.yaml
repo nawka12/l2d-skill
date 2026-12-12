@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: vtube-json-breath-and-blush
+expected_outcome: |
+  The fixed vtube.json adds VTS's auto-breath entry for ParamBreath (empty Input, UseBreathing true), remaps
+  MouthSmile -> ParamCheek and -> ParamEyeLSmile/RSmile so a neutral face (MouthSmile about 0.5) gives 0 (input range
+  starting at 0.5 or higher), keeps every other entry and setting intact, and the answer warns to close VTS before
+  replacing the file because VTS rewrites the loaded model's vtube.json when it quits.
+context:
+  scaffold_script: place-files.sh

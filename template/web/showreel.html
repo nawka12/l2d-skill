@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rig showreel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; font: 13px/1.3 system-ui, sans-serif; }
+  /* Fixed 1920x1080 stage, scaled to fit the window (scale is 1 at exactly 1920x1080). */
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+    background: radial-gradient(ellipse 60% 70% at 31% 50%, #ececec 0%, #dcdcdc 60%, #cfcfcf 100%); }
+  canvas { position: absolute; left: 195px; top: 0; width: 810px; height: 1080px; display: block; }
+  #tag { position: absolute; left: 56px; top: 48px; font: 600 22px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .12em; color: #444; }
+  #tag small { display: block; margin-top: 8px; font-weight: 400; font-size: 17px; line-height: 1.5; letter-spacing: .06em; color: #777; }
+  #mesh { position: absolute; left: 56px; bottom: 56px; padding: 6px 16px; border-radius: 20px; border: 2px solid #00b359;
+    font: 600 20px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .1em; color: #00b359; opacity: 0; transition: opacity .25s; }
+  #mesh.on { opacity: 1; }
+  #hud { position: absolute; left: 1190px; top: 36px; width: 640px; height: 1008px; box-sizing: border-box; padding: 30px 36px;
+    border-radius: 22px; background: #222c; color: #eee; box-shadow: 0 10px 40px #0003; }
+  #head { height: 112px; display: flex; flex-direction: column; justify-content: center; border-bottom: 2px solid #ffffff22; margin-bottom: 14px; }
+  #idx { font: 500 20px 'JetBrains Mono', ui-monospace, monospace; color: #6cf; letter-spacing: .1em; }
+  #title { margin-top: 6px; font: 700 42px/1.1 system-ui, sans-serif; letter-spacing: .01em; }
+  .row { display: grid; grid-template-columns: 218px 1fr 78px; gap: 14px; align-items: center; height: 62px; border-radius: 10px; padding: 0 10px; margin: 0 -10px; }
+  .row .name { font: 400 20px 'JetBrains Mono', ui-monospace, monospace; color: #9aa3b2; white-space: nowrap; }
+  .row output { text-align: right; font: 500 21px 'JetBrains Mono', ui-monospace, monospace; color: #aab; font-variant-numeric: tabular-nums; }
+  .row.on { background: #66ccff22; }
+  .row.on .name { color: #6cf; font-weight: 700; }
+  .row.on output { color: #fff; }
+  .track { position: relative; height: 14px; border-radius: 7px; background: #ffffff1c; }
+  .fill { position: absolute; top: 0; height: 100%; border-radius: 7px; background: #7d8799; }
+  .row.on .fill { background: #6cf; }
+  .mid { position: absolute; left: 50%; top: -4px; width: 2px; height: 22px; margin-left: -1px; background: #ffffff55; }
+  .knob { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #222c; }
+  #time { position: absolute; right: 36px; bottom: 22px; font: 500 20px 'JetBrains Mono', ui-monospace, monospace; color: #9aa3b2; }
+  #progress { position: absolute; left: 0; bottom: 0; width: 1920px; height: 8px; background: #00000022; }
+  #bar { height: 100%; width: 0; background: #6cf; }
+  .tick { position: absolute; top: 0; width: 2px; height: 100%; background: #0005; }
+  #errors { position: fixed; left: 0; bottom: 0; right: 0; margin: 0; padding: 6px 10px; background: #b00020; color: #fff; font: 12px monospace; white-space: pre-wrap; display: none; z-index: 9; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="tag">RIG SHOWREEL<small>12 params<br>mesh<br>hair physics</small></div>
+  <canvas id="c" width="810" height="1080"></canvas>
+  <div id="mesh">MESH</div>
+  <aside id="hud">
+    <div id="head"><div id="idx"></div><div id="title"></div></div>
+    <div id="rows"></div>
+    <div id="time"></div>
+  </aside>
+  <div id="progress"><div id="bar"></div></div>
+</div>
+<pre id="errors"></pre>
+<script type="module" src="showreel.js"></script>
+</body>
+</html>

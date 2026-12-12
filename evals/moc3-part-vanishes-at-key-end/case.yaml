@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: moc3-part-vanishes-at-key-end
+expected_outcome: |
+  Explains that the Cubism Core hides an object (and all its descendants) when a bound parameter is more than about
+  0.001 beyond the first/last key of its binding (no extrapolation); the fix is to add keys at the parameter's min and
+  max (here a key at 1, duplicating the 0.5 form if the brow shouldn't move further). Mentions keys must stay >= ~0.002
+  apart because the Core snaps values within 0.001 of a key.

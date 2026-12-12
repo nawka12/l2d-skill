@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: vts-linux-webcam-zero-fps
+expected_outcome: |
+  Diagnoses that VTube Studio's bundled Windows OpenSeeFace tracker receives no webcam frames under Wine/Proton,
+  and gives working steps: install and run OpenSeeFace natively on Linux sending to 127.0.0.1:11573, create
+  VTube Studio_Data/StreamingAssets/ip.txt (ip and port=11573) so VTS listens instead of launching its own tracker,
+  and restart VTS. Bonus: the C270 dynamic-framerate tip for dim rooms.
