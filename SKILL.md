@@ -81,7 +81,7 @@ Commands that take longer than about a minute (showreel renders, big verify runs
    - Look at the rig-vs-Core sheet. If you changed a spring, refit physics3 (`--fit-spec` + `tools/vts/tune_physics.mjs --eval`).
 5. **VTube Studio** (`references/vtube-studio.md`): make sure VTS is **closed**, then run `--install`.
    - Gate: the VTS log shows `.moc3 consistency check passed` and `Finished loading model`, via the user reloading or `tools/vts/vts_load_test.py`.
-   - A full-body export carries an initial `SavedModelPosition` (the body fills 90% of the window). Not yet confirmed in a real VTS load.
+   - A full-body export carries an initial `SavedModelPosition` (the body fills 90% of the window; confirmed in VTS 1.35.10). It only reaches a first install: `--install` keeps a user-saved position.
 6. **Linux** (`references/linux-vts.md`): if tracking shows 0 FPS under Proton, set up native OpenSeeFace + `ip.txt`. Then `tools/vts/install_tracker.sh` and the Steam launch option `<HOME>/.local/bin/vts-with-tracker %command%`, so the tracker starts and stops with VTS. Nothing else starts it after a reboot.
 7. **Extras** (`references/extras.md`): showreel video, physics clip, remote access, OBS.
 

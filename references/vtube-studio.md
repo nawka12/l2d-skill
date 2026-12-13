@@ -88,7 +88,8 @@ VTS 1.35.10 sizes a freshly loaded model from `SavedModelPosition` in `vtube.jso
 - **When VTS applies it:** only when it auto-loads the last model at startup, or loads the model by hotkey or API. A model picked from the UI mid-session loads at the centre with scale 1.
 - **Installs keep a user-saved position** (below), so the default only reaches a first install, or one after deleting the installed `vtube.json`.
 - **A saved scale is not "full body".** The user's own saved framing of the full-body model was a face-and-shoulders close-up (scale 2.9).
-- **Not yet confirmed by a real VTS load.** Say so if the user asks whether it frames right.
+- **Confirmed in VTS 1.35.10.** The log printed `Setting old model position/scale/rotation: pos=(-0.02, 0.82, 0.00) scale=0.7459`, and the whole body, from the ahoge to the shoes, sat centred with ~5% margins.
+- **To test it without touching the user's saved framing:** export and `--install` under a throwaway `--name` (a fresh folder gets the default), run `vts_load_test.py --model <that name>`, then delete the folder and its entry in `Config/model_history.json`. The load test kills VTS as soon as the model loads, so a screenshot needs a short hold added after "Finished loading model".
 
 ## Installing without clobbering the user's state
 `--install` copies the export into `Live2DModels/<name>/`. Two rules:
