@@ -35,7 +35,7 @@ Everything below comes from one full-body run of the skill.
 |---|---|
 | ![Top row: full-body art, the rebuilt model, the model blinking with an open mouth. Bottom row: the same three at head close-up](docs/showcase/01-art-to-model.jpg) | ![Eight head poses: rest, head turns and tilt, one eye closed, smiling eyes, open mouth, blush](docs/showcase/02-head-poses.jpg) |
 | Generated art, the rebuilt model and a blink with an open mouth. | Head pose sheet: angles, one-eye blink, smile, mouth, cheek. |
-| ![Five full-body poses: rest, body lean, body tilt with head tilt, arm sway, skirt sway](docs/showcase/03-body-poses.jpg) | ![Rig render, exported model rendered in the Cubism Core, and a 4x amplified difference, at rest and at a head tilt](docs/showcase/04-rig-vs-core.jpg) |
+| ![Five full-body poses: rest, body lean, body tilt with head tilt, arm sway, skirt sway](docs/showcase/03-body-poses.jpg) | ![Rig render, exported model rendered in the Cubism Core, and a 4x amplified difference, at rest and with the arms swung and the body turned and tilted](docs/showcase/04-rig-vs-core.jpg) |
 | Body pose sheet: lean, tilt, arm and skirt sway. | The rig and the exported model rendered in the official Core, side by side, with a 4x difference image. |
 | ![An accessory layer on and off through a custom parameter, full head and eye zoom](docs/showcase/05-accessory-toggle.jpg) | ![Ten plots of the rig's spring physics against the exported physics3 pendulum over 12 seconds](docs/showcase/06-physics-fit.jpg) |
 | A custom parameter fades an accessory in and out, for a VTS hotkey. | Physics fit: the rig's springs against the exported `physics3.json`, per group. |
