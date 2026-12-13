@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: full-body-hair-edge-behind-neck
+expected_outcome: |
+  Diagnoses a hidden cut edge: the image model painted hair_back only where it shows at rest, so the area behind the
+  neck was left unpainted or cut with a hard, unoutlined edge, and head tilt (AngleZ) slides the covering parts away.
+  The fix is in slicing, not the rig: run tools/check_cuts.py (iterate with --only hair_back --quick, a full run only
+  to sign off), under-paint the edge with process_assets.py's underpaint_cuts (the closing edge is drawn in the nearest
+  outline's colour and thickness, opaque pixels untouched), re-run check_cuts, then re-export and install with VTube
+  Studio closed, because VTS rewrites the loaded model's vtube.json on quit.

@@ -37,7 +37,7 @@ export class Motion {
     this.t = 0; this.lastMove = 0; this.nx = 0; this.ny = 0; // pointer relative to face, -1..1 (y up)
     this.blink = new Blinker();
     const d = (time) => new Damped(time);
-    this.head = [d(0.3), d(0.3), d(0.3)]; this.eye = [d(0.1), d(0.1)]; this.body = d(0.6); this.idle = d(1.2);
+    this.head = [d(0.3), d(0.3), d(0.3)]; this.eye = [d(0.1), d(0.1)]; this.body = [d(0.6), d(0.6), d(0.6)]; this.idle = d(1.2);
   }
 
   pointer(nx, ny) { this.nx = clamp(nx, -1, 1); this.ny = clamp(ny, -1, 1); this.lastMove = this.t; }
@@ -52,7 +52,11 @@ export class Motion {
       ParamAngleX: this.head[0].step(ax, dt), ParamAngleY: this.head[1].step(ay, dt), ParamAngleZ: this.head[2].step(az, dt),
       ParamEyeBallX: this.eye[0].step(clamp(nx * 1.2, -1, 1) + 0.25 * sin(5.3), dt),
       ParamEyeBallY: this.eye[1].step(clamp(ny * 1.2, -1, 1) + 0.15 * sin(7.1, 2), dt),
-      ParamBodyAngleX: this.body.step(nx * 4 + 2 * sin(9.3, 0.5), dt),
+      // Body follows the head like the exported vtube.json (FaceAngle -> BodyAngle at 1/3; FaceAngleY drives AngleY
+      // x1.5, so BodyY = AngleY / 4.5; rig AngleZ is counter-clockwise, BodyAngleZ clockwise, hence the minus).
+      ParamBodyAngleX: this.body[0].step(ax / 3 + 1.5 * sin(9.3, 0.5), dt),
+      ParamBodyAngleY: this.body[1].step(ay / 4.5, dt),
+      ParamBodyAngleZ: this.body[2].step(-az / 3 + 2 * sin(12.7, 1.3), dt),
       ParamEyeLOpen: blink, ParamEyeROpen: blink,
       ParamBreath: 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 3.5),
     };

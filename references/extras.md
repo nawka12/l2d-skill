@@ -1,4 +1,4 @@
-# Extras: showreel video, remote access, OBS
+# Extras: showreel video, physics clip, remote access, OBS
 
 ## Rigging showreel video (`tools/render_showreel.py`)
 `web/showreel.html` shows a 1920x1080 stage: the avatar on the left and a HUD on the right.
@@ -13,6 +13,13 @@ Deterministic rendering (no dropped or uneven frames):
 - **Encoding.** Pipe the frames to `ffmpeg -f image2pipe ... -c:v libx264 -crf 16 -pix_fmt yuv420p -r 60`.
 - **Timing.** About 15 fps of rendering, so 3000 frames take about 3.5 min. Log progress to a file and give the user a `tail -f` command.
 - **Check.** Run `ffprobe` for frame count and duration, and look at a few extracted frames.
+
+## Physics clip (`tools/physics_clip.py`)
+A short deterministic video for judging the secondary motion (hair, ahoge, chain, skirt, arms, bust) by eye, or for showing it to the user: `uv run tools/physics_clip.py` writes `renders/physics_clip.mp4` and a 12-frame contact sheet `assets/physics_clip_sheet.png`.
+- **Script:** 4 s at 30 fps: head shake X ±25, head tilt Z ±20, body sway Z ±8.
+- **Deterministic the same way as the showreel:** the page runs with `?manual=1` and is stepped from Python at a fixed dt, so no wall-clock time is involved and two runs give the same frames.
+- **Frame:** the full body on the left, the head close-up on the right. Needs Playwright's Chromium and ffmpeg; progress in `renders/physics_clip.log` (`tail -f`).
+- It is also a rig gate (`rig.md`).
 
 ## Remote access (phone, another PC) with Tailscale
 The web renderer is static files. The mic (lip sync) needs **HTTPS** off-localhost.

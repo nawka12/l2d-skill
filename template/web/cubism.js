@@ -12,8 +12,8 @@ if (q.get('panel') === '0') $('panel').classList.add('hidden');
 
 const VS = `#version 300 es
 layout(location=0) in vec2 aPos; layout(location=1) in vec2 aUV;
-uniform vec2 uRes; out vec2 vUV;
-void main() { vUV = vec2(aUV.x, 1.0 - aUV.y); gl_Position = vec4(aPos.x / uRes.x * 2.0 - 1.0, 1.0 - aPos.y / uRes.y * 2.0, 0.0, 1.0); }`;
+uniform vec2 uRes, uOrg; out vec2 vUV;
+void main() { vUV = vec2(aUV.x, 1.0 - aUV.y); vec2 p = aPos - uOrg; gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0); }`;
 const FS = `#version 300 es
 precision mediump float; in vec2 vUV; uniform sampler2D uTex; uniform float uAlpha, uCut; out vec4 o;
 void main() { vec4 c = texture(uTex, vUV); if (c.a < uCut) discard; o = c * uAlpha; }`;
@@ -54,7 +54,7 @@ async function main() {
   }
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  const uRes = gl.getUniformLocation(prog, 'uRes'), uAlpha = gl.getUniformLocation(prog, 'uAlpha'), uCut = gl.getUniformLocation(prog, 'uCut');
+  const uRes = gl.getUniformLocation(prog, 'uRes'), uOrg = gl.getUniformLocation(prog, 'uOrg'), uAlpha = gl.getUniformLocation(prog, 'uAlpha'), uCut = gl.getUniformLocation(prog, 'uCut');
 
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   const texs = images.map((img) => {
@@ -94,9 +94,16 @@ async function main() {
   };
   const BLEND = [[gl.ONE, gl.ONE_MINUS_SRC_ALPHA], [gl.ONE, gl.ONE], [gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA]];
 
-  const fit = () => { // keep the model canvas aspect inside the stage
-    const s = Math.min(stage.clientWidth / CW, stage.clientHeight / CH);
-    canvas.style.width = `${CW * s}px`; canvas.style.height = `${CH * s}px`;
+  // view=x,y,w,h (canvas px) frames that region, as in index.html; default: the whole canvas.
+  let view = { x: 0, y: 0, w: CW, h: CH };
+  if (q.get('view')) {
+    const [x, y, w, h] = q.get('view').split(',').map(Number);
+    if ([x, y, w, h].every(Number.isFinite) && w > 0 && h > 0) view = { x, y, w, h };
+    else showError(`bad view=${q.get('view')} (want x,y,w,h)`);
+  }
+  const fit = () => { // keep the viewed region's aspect inside the stage
+    const s = Math.min(stage.clientWidth / view.w, stage.clientHeight / view.h);
+    canvas.style.width = `${view.w * s}px`; canvas.style.height = `${view.h * s}px`;
   };
   new ResizeObserver(fit).observe(stage); fit();
   addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'h') $('panel').classList.toggle('hidden'); });
@@ -126,7 +133,7 @@ async function main() {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.stencilMask(0xff); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.disable(gl.CULL_FACE);
-    gl.useProgram(prog); gl.uniform2f(uRes, CW, CH);
+    gl.useProgram(prog); gl.uniform2f(uRes, view.w, view.h); gl.uniform2f(uOrg, view.x, view.y);
     order.sort((a, b) => D.renderOrders[a] - D.renderOrders[b]);
     for (const i of order) {
       if (!(D.dynamicFlags[i] & 1) || D.opacities[i] < 0.002) continue;

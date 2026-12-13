@@ -8,20 +8,26 @@ If your own image tools fail (account errors, no edit support), don't fight it: 
 and let the user run them in the model's web UI. That worked well. A full example set for one character
 is in `template/prompts/avatar.md`.
 
-There are two ways to get the layers:
-- **Fast path:** one prompt makes the master and all 13 layers, then `check_layers.py` finds the bad ones and prints a fix-up message. Tested: 2 messages in total.
-- **Per-part path:** one prompt per part, the fallback for layers the fast path keeps getting wrong.
+There are two kinds of art. The tools tell them apart by what is in `assets/raw/`:
+- **Bust-up** (no `*_tile.*` file): one master image, and every layer is the master's size. Two ways to get the layers:
+  - **Fast path:** one prompt makes the master and all 13 layers, then `check_layers.py` finds the bad ones and prints a fix-up message. Tested: 2 messages in total.
+  - **Per-part path:** one prompt per part, the fallback for layers the fast path keeps getting wrong.
+- **Full body, tiled:** a full-body master that only places things, plus head / torso / legs close-ups (tiles) redrawn at full resolution, each with the layers inside it. Prompts: `template/prompts/fullbody.md`. See "Full body: a master and three tiles".
 
 ## Contents
 - Master image
 - Fast path: master and all layers in one prompt
 - Per-part path (shared prefix and part table)
+- Full body: a master and three tiles
 - Saving
 - Checking the layers
 - Known model failure modes and fixes
+- Hidden edges: the model paints only what shows at rest
 - Optional expression art
 
 ## Master image (`assets/raw/master.png`)
+
+Bust-up art. (For a full-body master see "Full body" below.)
 
 Portrait 3:4, at the highest resolution available. Regenerate until the user likes it, because every part is cut from it.
 These requirements make rigging possible; keep them whatever the character looks like:
@@ -62,7 +68,7 @@ Tested once, on a new character (wavy blonde bob, glasses, hoodie):
 
 Paste this into a **new** chat. Fill in the character the same way as the master template above.
 Keep the numbering: `check_layers.py` names the images by these numbers in its fix-up message.
-For a character without glasses, drop image 14 and the glasses line. Extra parts (a ponytail, a hat) go after it as 15, 16, …
+For a character without glasses, drop image 14 and the glasses line. Extra parts (a ponytail, a hat) go after it as 15, 16, … The optional parts the template already knows (ahoge, hairpin, monocle) are checked when present and rigged when they exist; see `slicing.md`.
 
 ```
 Create an anime-style VTuber character for Live2D rigging, then cut her into rigging layers. Reply with 14 separate images, in this order, and write the filename in your text above each image (never inside the image).
@@ -134,11 +140,36 @@ Edit the master image. Keep the exact same canvas size, framing and scale, and l
 
 The eyes come in pairs in one image; slicing splits them into left and right.
 
+## Full body: a master and three tiles
+
+**Why tiles.** The image model draws natively at 1K/2K only; 4K and 8K are upscales. A full-body 9:16 master at 1512x2688 gives a ~450 px head and ~80 px eyes: too low to rig. So:
+1. `master.png`: full body, used only to **place** the tiles. No layer is cut from it.
+2. Three **tiles**: close-ups of the master, redrawn at 2K. Each comes with the layers that live inside it, so no layer crosses a tile edge and nothing is blended.
+
+| Message | Tile | Ratio | Detail vs master (prompted) | Layers |
+|---|---|---|---|---|
+| 2 | `head_tile.png` | 1:1 | ~3.4× | hair_back, hair_side, hair_front, ahoge, face, eye_whites, irises, eyelids_open, eyes_closed_neutral, eyebrows, mouth_closed, mouth_open, hairpin, monocle (H2–H15) |
+| 3 | `torso_tile.png` | 1:1 | ~1.7× | body, arms, skirt (T2–T4) |
+| 4 | `legs_tile.png` | 9:16 | ~1.7× | legs (L2) |
+
+What came out on the first full-body run: head ≈ 2.87× the master's density (not 3.4×), torso ≈ 1.70×, legs ≈ 1.93 / 1.79 (x / y).
+
+How to run it:
+- **One chat, four messages, in order.** Reroll message 1 until the user likes the master, before sending message 2.
+- **Prompts:** `template/prompts/fullbody.md` (an example character: change the character lines and the part lists). The layer numbers (H2…, T2…, L2) match `TILES` in `tools/check_layers.py`. Leave out a part the character doesn't have, but **keep the numbers of the others**: `check_layers.py` counts every layer of a tile, present or not.
+- **A-pose with a gap.** The master has the arms slightly away from the body, with a clear gap of background between each arm and the torso and skirt all the way down, hands open. The arms are their own layer; a gap is what makes them separable. Also: leave a margin above the head (ahoge) and below the shoes; about 6.5 heads tall.
+- **Bangs above the eyebrows** held in the tiles. A single full-body master ignored the same line.
+- **Draw order for a monocle:** rim, knob and chain sit **above** `hair_front` and `hair_side`, not between the eyes and the hair.
+- **A tile that cuts off a part** (ahoge tip, fingertips, shoes): regenerate that whole message.
+- **Stops partway:** `Continue from <H/T/L number>, same rules.`
+- **Then** `check_layers.py` (per tile), `assemble_tiles.py` and `process_assets.py` (`slicing.md`).
+
 ## Saving
 
 Save each download at full size into `assets/raw/` with the exact filename. Downloads are often JPEG for the master; slicing accepts `master.jpg` or `master.png`.
 - **Download from the chat, not from a share link.** A share page serves the images at half size (864×1152 instead of 1728×2304), and every layer must match the master's size exactly.
 - **Rename the downloads.** Gemini names them `Gemini_Generated_Image_<id>.png`. Use the filename it wrote above each image.
+- **Full body:** one flat folder: `master`, `head_tile`, `torso_tile`, `legs_tile` (.png, .jpg or .jpeg) and the layer PNGs (18 on the example; 19 with glasses).
 - **Never save a download over an existing file in another project's `assets/raw/`.** The originals there can't be recovered: the folder is the user's art, and it is usually not in git.
 
 If a download has a white background or a fake checkerboard *drawn into the pixels* instead of real alpha, regenerate it with this line appended:
@@ -151,8 +182,9 @@ Run `uv run tools/check_layers.py` (or pass a folder: `uv run tools/check_layers
 - **Per layer it prints `OK`, `REDO`, `MISSING` or `CHECK`, with the reason.** It checks the size against the master, real transparency, and position.
 - **Layers cut from the master** (hair, body, face, irises, lids, brows, closed mouth, glasses) are colour-matched against the master at the same pixels, with ~2 px tolerance.
 - **Layers that are hidden in the master or newly drawn** (eye whites, closed eyes, open mouth) can't be colour-matched. White eye whites misplaced onto a white shirt still "match". So they are checked by position and size against an anchor layer that passed: irises, else open lids, else glasses for the eyes; the closed mouth for the open mouth.
-- **When anything needs redoing, it prints the fix-up message for the fast-path chat.**
-- **It writes `assets/layer_check.png`:** master | all layers stacked | difference, plus every layer on its own. Look at it, zoomed in on the eyes and mouth. A layer can pass the numbers and still be drawn wrong (a ∩ "happy" closed eye, a squashed mouth).
+- **When anything needs redoing, it prints the fix-up message for the fast-path chat** (or, for tiles, for the same tile chat).
+- **Full body: it checks each layer against its own tile** (header per tile, labels H1 / T1 / L1) and writes `assets/layer_check_<tile>.png` per tile. A tile with no reference image counts as failing, unless all its layers are optional and absent.
+- **It writes `assets/layer_check.png`** (bust-up): master | all layers stacked | difference, plus every layer on its own. Look at it, zoomed in on the eyes and mouth. A layer can pass the numbers and still be drawn wrong (a ∩ "happy" closed eye, a squashed mouth).
 
 Gate: every layer `OK` and the sheet looks right. Then slice.
 
@@ -167,11 +199,22 @@ These came up in practice:
 | Fast path: eye whites and open eyelids drawn ~2.6× too big and ~200 px too low (over the shoulders), while the irises are correct. | The fix-up message from `check_layers.py`, in the same chat. One message fixed both. |
 | Irises drawn ~2.5× too big and in the wrong place (even at shoulder level). | Don't regenerate. Fit each iris crop back into its eye-white mask against the master (scale and position search); `fit_iris` in `process_assets.py`. |
 | The "closed eyes" are a ∩ arc high on the eye: a happy ^ ^ expression, not a blink. The lid comes down low, so swapping to that art jumps ~100 px. | Generate `eyes_closed_neutral.png` (prompt above) for the blink. Keep the ∩ art for an optional happy-eyes expression, or bend the neutral one into ∩ with the EyeSmile parameter. |
-| The lens area has a flat white fill, so the eyes look hazy behind the glasses. | Subtract the measured flat lens alpha and keep a softened glare (`unhaze_glasses`). |
+| The lens area has a flat white fill, so the eyes look hazy behind the glasses (or a monocle). | Subtract the measured flat lens alpha and keep a softened glare (`unhaze_lens`). A monocle's flat alpha is 43, the glasses' 36; the monocle's unhaze stays inside its rim so the chain keeps its alpha. |
 | A copy of the eyebrows appears inside the eyelid image, so it stays still while the brows move. | Assign eyelid pieces by position relative to the eye rect, and drop components above the crease band (`split_lid`). |
 | Bare scalp skin shows at the hair parting once the bangs are layered. | Clear that skin from the face layer so the back hair shows through. |
 | The face art has no separate nose or neck. | Split them in code: nose as the pixels in a centre-line window that differ from a median skin estimate (with skin filled behind); neck from the top of the body layer per column. |
+| Full body, first pass: 6 of 14 head layers redrawn out of place (bangs lengthened over the eyes, ahoge, irises, lids, closed mouth, hairpin). Torso (3 layers) and legs (1) were all OK. | One fix-up message in the same chat redid all 9 bad layers correctly (see the next row for the size problem). |
+| Full body: 5 layers came back at 1024 px instead of 2048 (eyebrows, both mouths, hairpin, monocle). | Likely the model's 1K continuation output, not a bad download. `check_layers.py` flags the size; the fix-up covers it. |
+| After that fix-up, eye whites ~2× too wide and closed eyes too wide. | A second fix-up message fixed them. |
 | Slight misalignment of 1–3 px. | Usually fine. Larger drift means Gemini edited the previous output instead of the master; regenerate that part, naming the master image explicitly. |
+
+## Hidden edges: the model paints only what shows at rest
+
+Where a layer is covered by another (hair_back behind the face and neck, the body where the neck was cut out, a part under the arms), the image model leaves the area unpainted or cuts it with a hard edge without an outline. At rest nobody sees it, and a bust-up rig rarely moves those areas into view. Full-body motion does: head Z turns hair_back with the head, the neck turns half as much, the body rolls the other way, and the hair spring swings the lower hair up to ±16.9°.
+- **Seen in VTS:** hair_back had a rectangular slot behind the neck (flat top, straight sides). At AngleZ ±30 its edge slid out beside the neck with background behind it. At rest it already showed as 1–2 px background specks at the neck/jaw corners.
+- **Don't fix it with prompts alone.** The prompts already ask for "filled in where covered". Slicing under-paints these edges (`underpaint_cuts`, `slicing.md`) and `tools/check_cuts.py` finds what is left (`rig.md`).
+- **Not every gap is a gap.** A user's "shoulder gap" screenshot turned out to be a band of opaque lavender shading painted on the arm layer (sampled rgb 207, 200, 210), already there at rest. Sample the pixel before touching the rig.
+- **Baked shading.** The head tile had hair shadow and blush painted on the forehead and cheeks that the face layer lacks (re-compositing the tile gives an alignment diff of 6.9). That is the art, not a bug.
 
 ## Optional expression art
 

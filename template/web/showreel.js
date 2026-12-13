@@ -3,7 +3,7 @@
 // ?capture=1 disables the real-time loop; drive it with window.showreel.renderFrame(i) (see tools/render_showreel.py).
 import { PARAMS, Rig } from './rig.js';
 import { Renderer } from './renderer.js';
-import { HairPhysics } from './physics.js';
+import { Physics } from './physics.js';
 
 const $ = (id) => document.getElementById(id);
 const errors = $('errors');
@@ -176,7 +176,7 @@ const capture = q.get('capture') === '1';
 let rig, renderer, cur = -1; // cur = last simulated frame index
 
 function stepTo(i) {
-  if (i <= cur) { rig.physics = new HairPhysics(); cur = -1; } // rewinding: re-simulate from frame 0
+  if (i <= cur) { rig.physics = new Physics(rig.springs, rig.bodyRot); cur = -1; } // rewinding: re-simulate from frame 0
   let e;
   for (cur = cur + 1; cur <= i; cur++) { e = evalAt(cur / FPS); rig.update(e.v, DT, false); }
   cur = i;

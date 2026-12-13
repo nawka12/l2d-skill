@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Steam launch option:  <abs path>/vts-with-tracker %command%
+# Starts the face tracker unit, runs the game, and stops the unit when the game exits.
+set -uo pipefail
+UNIT=vts-facetracker
+
+if [ "$#" -eq 0 ]; then
+  echo "usage: vts-with-tracker COMMAND [ARGS...]   (Steam: vts-with-tracker %command%)" >&2
+  exit 2
+fi
+
+if ! systemctl --user start "$UNIT"; then
+  echo "vts-with-tracker: could not start $UNIT; launching without face tracking" >&2
+fi
+
+stop_tracker() { systemctl --user stop "$UNIT" 2>/dev/null || true; }
+trap stop_tracker EXIT INT TERM HUP
+
+# Not exec: the EXIT trap must run after the game exits.
+"$@"
+exit $?

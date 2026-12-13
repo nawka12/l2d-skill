@@ -1,0 +1,13 @@
+# systemd user unit for the OpenSeeFace face tracker (feeds VTube Studio under Proton).
+# Installed by install_tracker.sh, which fills in the ExecStart line below with the installed
+# face_tracker.sh path. Deliberately has no [Install] section: it must not start at
+# login. vts-with-tracker (Steam launch option) starts and stops it per game.
+[Unit]
+Description=OpenSeeFace face tracker for VTube Studio
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=@FACE_TRACKER@ --silent 1
+Restart=on-failure
+RestartSec=3

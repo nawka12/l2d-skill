@@ -7,7 +7,9 @@ An agent skill (Claude Code / Agent Skills format) for building a Live2D-style V
 4. a real Cubism `.moc3` model written by a bundled moc3 writer (no Cubism Editor);
 5. verification in the official Cubism Core;
 6. VTube Studio packaging and install;
-7. VTube Studio on Linux/Proton (native OpenSeeFace tracking).
+7. VTube Studio on Linux/Proton (native OpenSeeFace tracking, started with VTS).
+
+Two modes, one template: **bust-up** (one master image and its layers) and **full body** (a full-body master plus head / torso / legs tiles redrawn at full resolution, placed on one canvas; adds arms, skirt, legs, a bust spring and more physics). The mode follows from what is in `assets/raw/`.
 
 ## Install
 
@@ -26,9 +28,9 @@ Other agents that read Agent Skills: point them at this folder. The entry point 
 
 ## Layout
 
-- `SKILL.md`: workflow, gates, hard-won rules, diagnosis table.
+- `SKILL.md`: workflow (both modes), gates, hard-won rules, diagnosis table.
 - `references/`: art, slicing, rig, Cubism export, VTube Studio, Linux VTS, extras.
-- `template/`: the working project to copy: tools, web renderer and rig, exporter, verifier, moc3 library, VTS helpers, example prompts.
+- `template/`: the working project to copy: tools, web renderer and rig, exporter, verifier, moc3 library, VTS helpers, example prompts (bust-up and full body).
 - `evals/`: test cases for the skill.
 
 ## Cubism Core

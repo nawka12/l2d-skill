@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: vts-linux-tracker-zero-fps-after-reboot
+expected_outcome: |
+  Diagnoses that face tracking worked once (native OpenSeeFace + ip.txt are set up) but nothing starts the native
+  tracker after a reboot, so VTS listens and shows 0 FPS. Gives a permanent fix: tools/vts/install_tracker.sh (a
+  persistent systemd user unit vts-facetracker with no [Install] section, plus the vts-with-tracker wrapper) and the
+  Steam launch option "<HOME>/.local/bin/vts-with-tracker %command%", so the tracker starts and stops with VTS and the
+  webcam is on only while VTS runs. Explains why not a transient systemd-run unit (stopping it deletes it, so a later
+  systemctl --user start fails). Bonus: tracking tops out around 15-17 fps (OpenSeeFace's capture reader), and
+  --max-threads 2 is already in face_tracker.sh.

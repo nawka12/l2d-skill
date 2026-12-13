@@ -1,0 +1,119 @@
+{
+	"HotkeyID": "",
+	"Name": "",
+	"Action": "ToggleExpression",
+	"File": "",
+	"Folder": "",
+	"AutoCreated": false,
+	"Position": {
+		"X": 0.0,
+		"Y": 0.0,
+		"Z": 0.0,
+		"Rotation": 0.0
+	},
+	"ColorOverlay": {
+		"On": false,
+		"IsStaticColor": false,
+		"Display": -1,
+		"WindowName": "",
+		"IncludeLeft": false,
+		"IncludeMid": false,
+		"IncludeRight": false,
+		"BaseValue": 0,
+		"OverlayValue": 0,
+		"Smoothing": 0,
+		"IncludeItems": false,
+		"StaticColor": {
+			"r": 0.0,
+			"g": 0.0,
+			"b": 0.0,
+			"a": 1.0
+		}
+	},
+	"ColorScreenMultiplyPreset": {
+		"ArtMeshMultiplyAndScreenColors": []
+	},
+	"HandGestureSettings": {
+		"GestureLeft": "",
+		"GestureRight": "",
+		"GestureCombinator": "AND",
+		"AllowMirroredGesture": false,
+		"DeactivateExpWhenGestureNotDetected": false,
+		"SecondsUntilDetection": 0.5,
+		"SecondsDetected": 0.0,
+		"PercentDetected": 0.0
+	},
+	"LoadModelSettings": {
+		"LoadAtCurrentPosition": true
+	},
+	"TwitchTriggers": {
+		"Active": false,
+		"CooldownActive": false,
+		"CooldownSeconds": 30.0,
+		"ResetActive": false,
+		"HideModelResetDialog": false,
+		"Active_GiftSubTrigger": false,
+		"Active_BitTrigger": false,
+		"Active_RedeemTrigger": false,
+		"Active_PowerUpTrigger": false,
+		"Active_TextCommandTrigger": false,
+		"Active_SubTrigger": false,
+		"Active_FollowTrigger": false,
+		"Active_RaidTrigger": false,
+		"Active_ShoutoutTrigger": false,
+		"Active_AdbreakTrigger": false,
+		"Trigger_TextCommandTrigger": "",
+		"Trigger_Redeem_Name": "",
+		"Trigger_Redeem_ID": "",
+		"Trigger_PowerUp_Name": "",
+		"Trigger_PowerUp_ID": "",
+		"UseTextTriggerUserTypeRestriction": false,
+		"RestrictTextTriggerTo": {
+			"Allowed_You": true,
+			"Allowed_Subs": false,
+			"Allowed_Mods": false,
+			"Allowed_VIPs": false,
+			"Allowed_Artists": false,
+			"Allowed_UserNames": false,
+			"UserNames": [],
+			"Allowed_UserIDs": false,
+			"UserIDs": []
+		},
+		"AllowRepeatedFollow": false,
+		"Trigger_GiftSubTrigger": {
+			"Min": 1.0,
+			"Max": 100.0
+		},
+		"Trigger_BitTrigger": {
+			"Min": 100.0,
+			"Max": 3000.0
+		}
+	},
+	"Triggers": {
+		"Trigger1": "",
+		"Trigger2": "",
+		"Trigger3": "",
+		"ScreenButton": 1
+	},
+	"SoundConfig": {
+		"SoundActive": false,
+		"StopWhenInactive": false,
+		"StopFadeOutSeconds": 2.0,
+		"SoundSlots": []
+	},
+	"IsGlobal": true,
+	"IsActive": true,
+	"Minimized": false,
+	"StopsOnLastFrame": false,
+	"DeactivateAfterKeyUp": false,
+	"OnlyLoadOneRandomItem": false,
+	"DeactivateAfterSeconds": false,
+	"DeactivateAfterSecondsAmount": 10.0,
+	"FadeSecondsAmount": 0.5,
+	"OnScreenHotkeyColor": {
+		"r": 1.0,
+		"g": 1.0,
+		"b": 1.0,
+		"a": 1.0
+	}
+}

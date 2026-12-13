@@ -1,8 +1,8 @@
 // Plain WebGL2 renderer: textured grid meshes in canvas coordinates, premultiplied alpha, stencil-clipped irises.
 const VS = `#version 300 es
 layout(location=0) in vec2 aPos; layout(location=1) in vec2 aUV;
-uniform vec2 uRes; out vec2 vUV;
-void main() { vUV = aUV; gl_Position = vec4(aPos.x / uRes.x * 2.0 - 1.0, 1.0 - aPos.y / uRes.y * 2.0, 0.0, 1.0); }`;
+uniform vec2 uRes, uOrg; out vec2 vUV; // canvas units: uOrg = top-left of the framed region, uRes = its size
+void main() { vUV = aUV; vec2 p = (aPos - uOrg) / uRes; gl_Position = vec4(p.x * 2.0 - 1.0, 1.0 - p.y * 2.0, 0.0, 1.0); }`;
 const FS = `#version 300 es
 precision mediump float; in vec2 vUV; uniform sampler2D uTex; uniform float uAlpha, uCut; out vec4 o;
 void main() { vec4 c = texture(uTex, vUV); if (c.a < uCut) discard; o = c * uAlpha; }`;
@@ -31,13 +31,15 @@ const loadImage = (url) => new Promise((res, rej) => {
 
 export class Renderer {
   constructor(canvas, canvasSize) {
+    // The drawing buffer follows the canvas's displayed CSS size x devicePixelRatio (see resize), not the model canvas.
     const gl = this.gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, stencil: true, antialias: true });
     if (!gl) throw new Error('WebGL2 is not available');
     this.canvas = canvas; this.size = canvasSize;
+    this.view = { x: 0, y: 0, w: canvasSize.w, h: canvasSize.h }; // region of the model canvas shown, canvas units
     this.prog = program(gl, VS, FS); this.wire = program(gl, VS, FS_WIRE);
     this.u = {};
     for (const [k, p] of [['main', this.prog], ['wire', this.wire]]) {
-      this.u[k] = { res: gl.getUniformLocation(p, 'uRes'), alpha: gl.getUniformLocation(p, 'uAlpha'), cut: gl.getUniformLocation(p, 'uCut') };
+      this.u[k] = { res: gl.getUniformLocation(p, 'uRes'), org: gl.getUniformLocation(p, 'uOrg'), alpha: gl.getUniformLocation(p, 'uAlpha'), cut: gl.getUniformLocation(p, 'uCut') };
     }
     this.anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
   }
@@ -73,10 +75,17 @@ export class Renderer {
     gl.bindVertexArray(null);
   }
 
+  setView(v) { this.view = v; }
+
   resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2), c = this.canvas;
     const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  }
+
+  setRegion(u) {
+    const v = this.view;
+    this.gl.uniform2f(u.res, v.w, v.h); this.gl.uniform2f(u.org, v.x, v.y);
   }
 
   drawMesh(p, alpha, cut) {
@@ -96,7 +105,7 @@ export class Renderer {
     // Upload deformed vertices
     for (const p of parts) { gl.bindBuffer(gl.ARRAY_BUFFER, this.gpu.get(p.id).pos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, p.verts); }
 
-    gl.useProgram(this.prog); gl.uniform2f(this.u.main.res, this.size.w, this.size.h);
+    gl.useProgram(this.prog); this.setRegion(this.u.main);
     for (const p of parts) {
       if (p.alpha < 0.002) continue;
       const clip = p.def.clip && by.get(p.def.clip);
@@ -110,7 +119,7 @@ export class Renderer {
     }
 
     if (mesh) {
-      gl.useProgram(this.wire); gl.uniform2f(this.u.wire.res, this.size.w, this.size.h);
+      gl.useProgram(this.wire); this.setRegion(this.u.wire);
       for (const p of parts) {
         if (p.alpha < 0.002) continue;
         gl.bindVertexArray(this.gpu.get(p.id).lineVao); gl.drawElements(gl.LINES, p.lines.length, gl.UNSIGNED_SHORT, 0);
