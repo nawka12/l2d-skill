@@ -5,6 +5,10 @@ It produces a real Cubism `.moc3` model with a bundled moc3 writer and checks it
 
 ![Full-body model: whole body on the left, head close-up on the right, with head turns, head tilt and body sway; hair, skirt, arms, bust and chain move by physics](docs/showcase/hero.gif)
 
+> **Disclaimer.** This project is an experiment: it tests how far an AI agent can take a VTuber avatar on its own, from art to a working VTube Studio model.
+> It is not meant to replace Live2D artists or illustrators, and it doesn't match their work. Character design, layered illustration and hand-tuned rigging are crafts, and much of what this skill does was learned from models made by Live2D artists, such as the VTube Studio and Cubism sample models.
+> If you want an avatar to stream with, consider commissioning an illustrator and a rigger.
+
 ## What it does
 
 The agent walks you through these stages, with a check at the end of each one:
